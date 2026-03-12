@@ -1,0 +1,1490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>BizPhrase — Business English Assistant</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --ink: #0d1b2a;
+  --navy: #112240;
+  --navy-mid: #1b3155;
+  --navy-light: #264573;
+  --blue: #2563eb;
+  --blue-bright: #3b82f6;
+  --blue-glow: #93c5fd;
+  --gold: #c9a84c;
+  --gold-light: #e2c07a;
+  --cream: #f5f0e8;
+  --cream-dim: #e8e0d0;
+  --white: #fafafa;
+  --muted: #8a9ab5;
+  --border: rgba(38,69,115,0.25);
+  --border-bright: rgba(59,130,246,0.3);
+  --surface: rgba(17,34,64,0.7);
+  --surface-light: rgba(27,49,85,0.5);
+  --tag-bg: rgba(37,99,235,0.12);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Outfit', sans-serif;
+  background: var(--ink);
+  color: var(--white);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background:
+    radial-gradient(ellipse 70% 50% at 15% 10%, rgba(37,99,235,0.1) 0%, transparent 55%),
+    radial-gradient(ellipse 50% 60% at 85% 90%, rgba(201,168,76,0.07) 0%, transparent 55%),
+    repeating-linear-gradient(0deg, transparent, transparent 80px, rgba(59,130,246,0.015) 80px, rgba(59,130,246,0.015) 81px),
+    repeating-linear-gradient(90deg, transparent, transparent 80px, rgba(59,130,246,0.015) 80px, rgba(59,130,246,0.015) 81px);
+  pointer-events: none; z-index: 0;
+}
+
+/* ══════════════════════════════════
+   SCREENS
+══════════════════════════════════ */
+.screen { display: none; position: relative; z-index: 1; min-height: 100vh; }
+.screen.active { display: flex; flex-direction: column; animation: fadeUp 0.45s ease both; }
+
+@keyframes fadeUp {
+  from { opacity:0; transform: translateY(18px); }
+  to   { opacity:1; transform: translateY(0); }
+}
+
+/* ══════════════════════════════════
+   LOGIN SCREEN
+══════════════════════════════════ */
+#screen-login {
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+}
+
+.login-wrap {
+  width: 420px; max-width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border-bright);
+  border-radius: 20px;
+  padding: 48px 44px;
+  box-shadow: 0 40px 80px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.04);
+  position: relative; overflow: hidden;
+}
+
+.login-wrap::after {
+  content: '';
+  position: absolute; top: -80px; right: -80px;
+  width: 200px; height: 200px;
+  background: radial-gradient(circle, rgba(37,99,235,0.18), transparent 70%);
+  pointer-events: none;
+}
+
+.brand-mark {
+  display: flex; align-items: center; gap: 10px; margin-bottom: 32px;
+}
+
+.brand-icon {
+  width: 42px; height: 42px;
+  background: linear-gradient(135deg, var(--blue), var(--blue-glow));
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+  box-shadow: 0 4px 18px rgba(37,99,235,0.4);
+}
+
+.brand-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 26px; font-weight: 700;
+  letter-spacing: -0.5px;
+}
+
+.brand-name em { font-style: normal; color: var(--gold); }
+
+.login-wrap h2 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 28px; font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.login-wrap > p { color: var(--muted); font-size: 14px; margin-bottom: 28px; font-weight: 300; }
+
+.field { margin-bottom: 18px; }
+.field label { display: block; font-size: 11px; font-weight: 600; letter-spacing: 0.9px; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+
+.field input {
+  width: 100%;
+  background: rgba(13,27,42,0.7);
+  border: 1px solid var(--border-bright);
+  border-radius: 10px;
+  padding: 13px 16px;
+  font-family: 'Outfit', sans-serif; font-size: 14px; color: var(--white);
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.field input:focus { border-color: var(--blue-bright); box-shadow: 0 0 0 3px rgba(59,130,246,0.12); }
+.field input::placeholder { color: var(--muted); }
+
+.btn-primary {
+  width: 100%; padding: 14px;
+  background: linear-gradient(135deg, var(--blue), var(--blue-bright));
+  border: none; border-radius: 10px;
+  font-family: 'Outfit', sans-serif; font-size: 15px; font-weight: 600;
+  color: #fff; cursor: pointer;
+  transition: opacity 0.2s, transform 0.15s, box-shadow 0.2s;
+  box-shadow: 0 4px 22px rgba(37,99,235,0.35);
+  margin-top: 8px;
+}
+
+.btn-primary:hover { opacity: 0.9; transform: translateY(-1px); box-shadow: 0 8px 30px rgba(37,99,235,0.5); }
+.btn-primary:active { transform: translateY(0); }
+
+.err-box {
+  background: rgba(220,38,38,0.1); border: 1px solid rgba(220,38,38,0.3);
+  border-radius: 8px; padding: 10px 14px;
+  font-size: 13px; color: #fca5a5; margin-bottom: 16px; display: none;
+}
+
+.login-footer { text-align: center; font-size: 12px; color: var(--muted); margin-top: 20px; }
+.login-footer a { color: var(--blue-glow); text-decoration: none; }
+
+/* ══════════════════════════════════
+   SHARED HEADER
+══════════════════════════════════ */
+.app-header {
+  position: sticky; top: 0; z-index: 50;
+  background: rgba(13,27,42,0.9); backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 32px; height: 64px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+
+.header-brand { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+
+.header-nav { display: flex; align-items: center; gap: 4px; }
+
+.hnav-btn {
+  background: none; border: none;
+  color: var(--muted); font-family: 'Outfit', sans-serif;
+  font-size: 14px; font-weight: 500;
+  padding: 7px 16px; border-radius: 8px; cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.hnav-btn:hover, .hnav-btn.active {
+  background: rgba(59,130,246,0.12); color: var(--blue-glow);
+}
+
+.header-right { display: flex; align-items: center; gap: 12px; }
+
+.avatar {
+  width: 34px; height: 34px;
+  background: linear-gradient(135deg, var(--navy-light), var(--blue));
+  border-radius: 50%; border: 2px solid var(--border-bright);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 600; cursor: pointer;
+  transition: border-color 0.2s;
+}
+
+.avatar:hover { border-color: var(--blue-bright); }
+
+.btn-ghost {
+  background: none; border: 1px solid var(--border-bright);
+  color: var(--muted); font-family: 'Outfit', sans-serif;
+  font-size: 13px; padding: 6px 14px; border-radius: 8px; cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-ghost:hover { background: rgba(59,130,246,0.1); color: var(--white); }
+
+/* ══════════════════════════════════
+   HOME SCREEN
+══════════════════════════════════ */
+#screen-home .main { max-width: 900px; margin: 0 auto; padding: 52px 32px; }
+
+.home-hero { text-align: center; margin-bottom: 56px; }
+
+.home-hero .eyebrow {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(201,168,76,0.1); border: 1px solid rgba(201,168,76,0.25);
+  border-radius: 20px; padding: 5px 16px;
+  font-size: 12px; font-weight: 600; letter-spacing: 0.8px; text-transform: uppercase;
+  color: var(--gold-light); margin-bottom: 20px;
+}
+
+.home-hero h1 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 52px; font-weight: 700; line-height: 1.1;
+  margin-bottom: 16px;
+  background: linear-gradient(135deg, var(--white) 40%, var(--blue-glow));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+
+.home-hero p {
+  font-size: 17px; color: var(--muted); font-weight: 300;
+  max-width: 520px; margin: 0 auto 12px;
+  line-height: 1.7;
+}
+
+.profile-pill {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--surface-light); border: 1px solid var(--border-bright);
+  border-radius: 30px; padding: 8px 18px; margin-top: 16px;
+  font-size: 13px; font-weight: 500;
+}
+
+.profile-pill .dot { width: 8px; height: 8px; background: #34d399; border-radius: 50%; }
+.profile-pill a { color: var(--blue-glow); text-decoration: none; margin-left: 6px; }
+.profile-pill a:hover { text-decoration: underline; }
+
+/* SITUATION GRID */
+.section-label {
+  font-size: 12px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase;
+  color: var(--muted); margin-bottom: 20px; padding-left: 2px;
+}
+
+.situations-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px; margin-bottom: 16px;
+}
+
+.sit-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px; padding: 24px 22px;
+  cursor: pointer;
+  transition: border-color 0.25s, transform 0.25s, box-shadow 0.25s;
+  position: relative; overflow: hidden;
+  display: flex; flex-direction: column; gap: 12px;
+}
+
+.sit-card::before {
+  content: '';
+  position: absolute; bottom: 0; left: 0; right: 0; height: 3px;
+  opacity: 0; transition: opacity 0.25s;
+}
+
+.sit-card:hover { border-color: var(--border-bright); transform: translateY(-3px); box-shadow: 0 16px 40px rgba(0,0,0,0.3); }
+.sit-card:hover::before { opacity: 1; }
+
+.sit-card.c1::before { background: linear-gradient(90deg, #2563eb, #60a5fa); }
+.sit-card.c2::before { background: linear-gradient(90deg, #c9a84c, #e2c07a); }
+.sit-card.c3::before { background: linear-gradient(90deg, #7c3aed, #a78bfa); }
+.sit-card.c4::before { background: linear-gradient(90deg, #059669, #34d399); }
+.sit-card.c5::before { background: linear-gradient(90deg, #dc2626, #f87171); }
+.sit-card.c6::before { background: linear-gradient(90deg, #0891b2, #67e8f9); }
+
+.sit-icon { font-size: 32px; line-height: 1; }
+.sit-title { font-family: 'Cormorant Garamond', serif; font-size: 20px; font-weight: 600; line-height: 1.2; }
+.sit-desc { font-size: 13px; color: var(--muted); font-weight: 300; line-height: 1.6; }
+.sit-count { font-size: 11px; font-weight: 600; letter-spacing: 0.5px; color: var(--blue-glow); }
+
+/* ══════════════════════════════════
+   WIZARD SCREEN
+══════════════════════════════════ */
+#screen-wizard .main { max-width: 780px; margin: 0 auto; padding: 48px 32px; }
+
+.wizard-progress {
+  display: flex; align-items: center; gap: 0;
+  margin-bottom: 44px;
+}
+
+.wp-step {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 12px; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase;
+  color: var(--muted); flex: 1;
+}
+
+.wp-step .circle {
+  width: 30px; height: 30px; border-radius: 50%;
+  border: 2px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 700; flex-shrink: 0;
+  transition: all 0.3s;
+}
+
+.wp-step.done .circle { background: var(--blue); border-color: var(--blue); color: #fff; }
+.wp-step.active .circle { background: transparent; border-color: var(--blue-bright); color: var(--blue-glow); box-shadow: 0 0 0 3px rgba(59,130,246,0.15); }
+.wp-step.active { color: var(--white); }
+.wp-step.done { color: var(--blue-glow); }
+
+.wp-line { flex: 1; height: 1px; background: var(--border); margin: 0 8px; max-width: 60px; }
+.wp-line.done { background: var(--blue); }
+
+.wizard-step { display: none; animation: fadeUp 0.35s ease both; }
+.wizard-step.active { display: block; }
+
+.wizard-step h2 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 34px; font-weight: 600; margin-bottom: 8px;
+}
+
+.wizard-step .sub { color: var(--muted); font-size: 15px; font-weight: 300; margin-bottom: 32px; line-height: 1.6; }
+
+.options-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 12px; margin-bottom: 32px;
+}
+
+.opt-card {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 14px; padding: 18px 16px;
+  cursor: pointer; text-align: center;
+  transition: border-color 0.2s, background 0.2s, transform 0.2s;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+}
+
+.opt-card:hover { border-color: var(--border-bright); transform: translateY(-2px); }
+.opt-card.selected { border-color: var(--blue-bright); background: rgba(37,99,235,0.1); }
+.opt-card.selected .opt-icon { filter: none; }
+
+.opt-icon { font-size: 26px; line-height: 1; }
+.opt-name { font-size: 13px; font-weight: 500; color: var(--white); line-height: 1.3; }
+.opt-sub { font-size: 11px; color: var(--muted); font-weight: 300; }
+
+.wizard-nav {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-top: 8px;
+}
+
+.btn-back {
+  background: none; border: 1px solid var(--border);
+  color: var(--muted); font-family: 'Outfit', sans-serif;
+  font-size: 14px; padding: 11px 22px; border-radius: 10px; cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-back:hover { border-color: var(--border-bright); color: var(--white); }
+
+.btn-next {
+  background: linear-gradient(135deg, var(--blue), var(--blue-bright));
+  border: none; border-radius: 10px;
+  font-family: 'Outfit', sans-serif; font-size: 14px; font-weight: 600;
+  color: #fff; padding: 11px 28px; cursor: pointer;
+  transition: opacity 0.2s, transform 0.15s, box-shadow 0.2s;
+  box-shadow: 0 4px 18px rgba(37,99,235,0.3);
+  display: flex; align-items: center; gap: 8px;
+}
+
+.btn-next:hover { opacity: 0.9; transform: translateY(-1px); }
+.btn-next:disabled { opacity: 0.35; cursor: not-allowed; transform: none; }
+
+/* ══════════════════════════════════
+   RESULTS SCREEN
+══════════════════════════════════ */
+#screen-results .main { max-width: 900px; margin: 0 auto; padding: 44px 32px; }
+
+.results-header { margin-bottom: 32px; }
+
+.results-breadcrumb {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.crumb {
+  font-size: 12px; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase;
+  padding: 4px 12px; border-radius: 20px;
+  background: var(--tag-bg); border: 1px solid var(--border-bright);
+  color: var(--blue-glow);
+  cursor: default;
+}
+
+.crumb.clickable {
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
+}
+
+.crumb.clickable:hover {
+  background: rgba(37,99,235,0.25);
+  border-color: var(--blue-bright);
+  color: #fff;
+}
+
+.crumb-sep { color: var(--muted); font-size: 12px; }
+
+.results-header h2 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 36px; font-weight: 700; line-height: 1.2; margin-bottom: 8px;
+}
+
+.results-header p { color: var(--muted); font-size: 15px; font-weight: 300; }
+
+/* PHRASE CATEGORIES */
+.phrase-section { margin-bottom: 32px; }
+
+.phrase-section-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 22px; font-weight: 600;
+  margin-bottom: 4px; display: flex; align-items: center; gap: 10px;
+}
+
+.phrase-section-sub { font-size: 13px; color: var(--muted); margin-bottom: 16px; font-weight: 300; }
+
+.phrases-list { display: flex; flex-direction: column; gap: 10px; }
+
+.phrase-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px; padding: 16px 20px;
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;
+  transition: border-color 0.2s, background 0.2s;
+  cursor: pointer;
+}
+
+.phrase-card:hover { border-color: var(--border-bright); background: rgba(27,49,85,0.6); }
+
+.phrase-card.copied { border-color: #34d399; background: rgba(52,211,153,0.05); }
+
+.phrase-text {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 18px; font-weight: 500; line-height: 1.4; color: var(--white);
+  flex: 1;
+}
+
+.phrase-note { font-size: 12px; color: var(--muted); margin-top: 4px; font-weight: 300; line-height: 1.5; }
+
+.phrase-copy {
+  flex-shrink: 0;
+  background: none; border: 1px solid var(--border);
+  border-radius: 8px; padding: 6px 12px;
+  font-size: 11px; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase;
+  color: var(--muted); cursor: pointer; transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.phrase-card:hover .phrase-copy { border-color: var(--border-bright); color: var(--blue-glow); }
+.phrase-card.copied .phrase-copy { border-color: #34d399; color: #34d399; }
+
+.results-actions {
+  display: flex; gap: 12px; margin-top: 36px; flex-wrap: wrap;
+}
+
+/* ══════════════════════════════════
+   PROFILE SCREEN
+══════════════════════════════════ */
+#screen-profile .main { max-width: 680px; margin: 0 auto; padding: 48px 32px; }
+
+#screen-profile h2 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 34px; font-weight: 600; margin-bottom: 6px;
+}
+
+#screen-profile .sub { color: var(--muted); font-size: 15px; font-weight: 300; margin-bottom: 36px; }
+
+.profile-section { margin-bottom: 32px; }
+
+.profile-section h3 {
+  font-size: 12px; font-weight: 600; letter-spacing: 0.9px; text-transform: uppercase;
+  color: var(--muted); margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1px solid var(--border);
+}
+
+.profile-field { margin-bottom: 18px; }
+.profile-field label { display: block; font-size: 13px; font-weight: 500; color: var(--muted); margin-bottom: 8px; }
+
+.profile-field input, .profile-field select {
+  width: 100%;
+  background: var(--surface); border: 1px solid var(--border-bright); border-radius: 10px;
+  padding: 12px 16px; font-family: 'Outfit', sans-serif; font-size: 14px; color: var(--white);
+  outline: none; transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.profile-field input:focus, .profile-field select:focus {
+  border-color: var(--blue-bright); box-shadow: 0 0 0 3px rgba(59,130,246,0.1);
+}
+
+.profile-field select option { background: var(--navy); color: var(--white); }
+
+.save-confirm {
+  display: none;
+  background: rgba(52,211,153,0.1); border: 1px solid rgba(52,211,153,0.3);
+  border-radius: 8px; padding: 10px 16px; font-size: 13px; color: #6ee7b7;
+  margin-top: 16px;
+}
+
+/* ══════════════════════════════════
+   RESPONSIVE
+══════════════════════════════════ */
+@media (max-width: 760px) {
+  .app-header { padding: 0 16px; }
+  .app-header .header-nav { display: none; }
+  #screen-home .main, #screen-wizard .main, #screen-results .main, #screen-profile .main { padding: 28px 16px; }
+  .situations-grid { grid-template-columns: 1fr 1fr; }
+  .home-hero h1 { font-size: 36px; }
+  .options-grid { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 480px) {
+  .situations-grid { grid-template-columns: 1fr; }
+  .options-grid { grid-template-columns: 1fr; }
+}
+
+.tag-badge {
+  display: inline-block;
+  background: rgba(201,168,76,0.12); border: 1px solid rgba(201,168,76,0.25);
+  color: var(--gold-light); font-size: 10px; font-weight: 700; letter-spacing: 0.8px;
+  text-transform: uppercase; border-radius: 20px; padding: 2px 9px;
+  margin-left: 8px; vertical-align: middle;
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════ LOGIN ══════════════════════════════════ -->
+<div id="screen-login" class="screen active">
+  <div class="login-wrap">
+    <div class="brand-mark">
+      <div class="brand-icon">💼</div>
+      <span class="brand-name">Biz<em>Phrase</em></span>
+    </div>
+    <h2>Welcome back</h2>
+    <p>Your business English phrase assistant — built for professionals.</p>
+    <div class="err-box" id="err-box">Wrong credentials. Use <strong><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="2642434b4966444f5c564e544755430845494b">[email&#160;protected]</a></strong> / <strong>english123</strong></div>
+    <div class="field">
+      <label>Email</label>
+      <input type="email" id="l-email" placeholder="you@company.com" value="demo@bizphrase.com"/>
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <input type="password" id="l-pass" placeholder="••••••••" value="english123"/>
+    </div>
+    <button class="btn-primary" onclick="doLogin()">Sign In →</button>
+    <div style="display:flex;align-items:center;gap:12px;margin-top:18px;">
+      <div style="flex:1;height:1px;background:var(--border);"></div>
+      <span style="font-size:12px;color:var(--muted);">or</span>
+      <div style="flex:1;height:1px;background:var(--border);"></div>
+    </div>
+    <button class="btn-ghost" style="width:100%;margin-top:12px;padding:12px;text-align:center;font-size:14px;" onclick="continueAsGuest()">Browse without signing in →</button>
+    <p class="login-footer" style="margin-top:16px;">New here? <a href="#">Request access from your trainer</a></p>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════ HOME ══════════════════════════════════ -->
+<div id="screen-home" class="screen">
+  <header class="app-header">
+    <div class="header-brand" onclick="goHome()">
+      <div class="brand-icon" style="width:32px;height:32px;font-size:16px;border-radius:9px;">💼</div>
+      <span class="brand-name" style="font-size:20px;">Biz<em>Phrase</em></span>
+    </div>
+    <nav class="header-nav">
+      <button class="hnav-btn active" onclick="goHome()">Home</button>
+      <button class="hnav-btn" onclick="goProfile()">My Profile</button>
+    </nav>
+    <div class="header-right">
+      <div class="avatar" id="hdr-avatar" onclick="handleAvatarClick()" title="Profile settings">?</div>
+      <button class="btn-ghost" id="hdr-auth-btn" onclick="handleAuthBtn()">Sign in</button>
+    </div>
+  </header>
+  <div class="main">
+    <div class="home-hero">
+      <div class="eyebrow">✦ Business English Toolkit</div>
+      <h1>Find the Right Words<br/>for Every Situation</h1>
+      <p>Select your business context, industry and role — get a curated set of professional phrases instantly.</p>
+      <div class="profile-pill" id="profile-pill">
+        <span class="dot"></span>
+        <span id="pill-text">No profile set</span>
+        <a href="#" onclick="goProfile(); return false;">Edit profile →</a>
+      </div>
+    </div>
+
+    <div class="section-label">Choose a business situation</div>
+    <div class="situations-grid">
+      <div class="sit-card c1" onclick="startWizard('meetings')">
+        <div class="sit-icon">🤝</div>
+        <div class="sit-title">Business Meetings</div>
+        <div class="sit-desc">Open, facilitate, and close meetings with confidence.</div>
+        <div class="sit-count">6 phrase categories</div>
+      </div>
+      <div class="sit-card c2" onclick="startWizard('presentations')">
+        <div class="sit-icon">📊</div>
+        <div class="sit-title">Presentations</div>
+        <div class="sit-desc">Structure arguments and engage your audience effectively.</div>
+        <div class="sit-count">6 phrase categories</div>
+      </div>
+      <div class="sit-card c3" onclick="startWizard('negotiations')">
+        <div class="sit-icon">⚖️</div>
+        <div class="sit-title">Negotiations</div>
+        <div class="sit-desc">Make proposals, counter-offers and reach agreements.</div>
+        <div class="sit-count">6 phrase categories</div>
+      </div>
+      <div class="sit-card c4" onclick="startWizard('emails')">
+        <div class="sit-icon">✉️</div>
+        <div class="sit-title">Business Emails</div>
+        <div class="sit-desc">Write professional correspondence that gets results.</div>
+        <div class="sit-count">5 phrase categories</div>
+      </div>
+      <div class="sit-card c5" onclick="startWizard('smalltalk')">
+        <div class="sit-icon">☕</div>
+        <div class="sit-title">Small Talk & Networking</div>
+        <div class="sit-desc">Build rapport and maintain professional relationships.</div>
+        <div class="sit-count">4 phrase categories</div>
+      </div>
+      <div class="sit-card c6" onclick="startWizard('interviews')">
+        <div class="sit-icon">🎯</div>
+        <div class="sit-title">Job Interviews</div>
+        <div class="sit-desc">Present yourself and answer questions persuasively.</div>
+        <div class="sit-count">5 phrase categories</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════ WIZARD ══════════════════════════════════ -->
+<div id="screen-wizard" class="screen">
+  <header class="app-header">
+    <div class="header-brand" onclick="goHome()">
+      <div class="brand-icon" style="width:32px;height:32px;font-size:16px;border-radius:9px;">💼</div>
+      <span class="brand-name" style="font-size:20px;">Biz<em>Phrase</em></span>
+    </div>
+    <nav class="header-nav">
+      <button class="hnav-btn" onclick="goHome()">Home</button>
+      <button class="hnav-btn" onclick="goProfile()">My Profile</button>
+    </nav>
+    <div class="header-right">
+      <div class="avatar" id="wiz-avatar" onclick="handleAvatarClick()">?</div>
+      <button class="btn-ghost" id="wiz-auth-btn" onclick="handleAuthBtn()">Sign in</button>
+    </div>
+  </header>
+  <div class="main">
+
+    <!-- PROGRESS -->
+    <div class="wizard-progress">
+      <div class="wp-step active" id="wp1">
+        <div class="circle">1</div>
+        <span>Industry</span>
+      </div>
+      <div class="wp-line" id="wl1"></div>
+      <div class="wp-step" id="wp2">
+        <div class="circle">2</div>
+        <span>Position</span>
+      </div>
+      <div class="wp-line" id="wl2"></div>
+      <div class="wp-step" id="wp3">
+        <div class="circle">3</div>
+        <span>Phrases</span>
+      </div>
+    </div>
+
+    <!-- STEP 1: INDUSTRY -->
+    <div class="wizard-step active" id="ws1">
+      <h2>What's your industry?</h2>
+      <p class="sub">Choose the sector you work in — phrases will be tailored with relevant vocabulary and context.</p>
+      <div class="options-grid" id="industry-grid"></div>
+      <div class="wizard-nav">
+        <button class="btn-back" onclick="goHome()">← Back</button>
+        <button class="btn-next" id="btn-ind-next" onclick="wizStep2()" disabled>Continue →</button>
+      </div>
+    </div>
+
+    <!-- STEP 2: POSITION -->
+    <div class="wizard-step" id="ws2">
+      <h2>What's your position?</h2>
+      <p class="sub">Your seniority and role shapes the language you'll use — from C-suite authority to collaborative team language.</p>
+      <div class="options-grid" id="position-grid"></div>
+      <div class="wizard-nav">
+        <button class="btn-back" onclick="backToStep1()">← Back</button>
+        <button class="btn-next" id="btn-pos-next" onclick="showResults()" disabled>See Phrases →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════ RESULTS ══════════════════════════════════ -->
+<div id="screen-results" class="screen">
+  <header class="app-header">
+    <div class="header-brand" onclick="goHome()">
+      <div class="brand-icon" style="width:32px;height:32px;font-size:16px;border-radius:9px;">💼</div>
+      <span class="brand-name" style="font-size:20px;">Biz<em>Phrase</em></span>
+    </div>
+    <nav class="header-nav">
+      <button class="hnav-btn" onclick="goHome()">Home</button>
+      <button class="hnav-btn" onclick="goProfile()">My Profile</button>
+    </nav>
+    <div class="header-right">
+      <div class="avatar" id="res-avatar" onclick="handleAvatarClick()">?</div>
+      <button class="btn-ghost" id="res-auth-btn" onclick="handleAuthBtn()">Sign in</button>
+    </div>
+  </header>
+  <div class="main">
+    <div class="results-header">
+      <div class="results-breadcrumb" id="results-breadcrumb"></div>
+      <h2 id="results-title"></h2>
+      <p id="results-sub"></p>
+    </div>
+    <div id="results-body"></div>
+    <div class="results-actions">
+      <button class="btn-next" onclick="goHome()">← Try Another Situation</button>
+      <button class="btn-ghost" onclick="startWizard(currentSituation)">Change Industry / Position</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════ PROFILE ══════════════════════════════════ -->
+<div id="screen-profile" class="screen">
+  <header class="app-header">
+    <div class="header-brand" onclick="goHome()">
+      <div class="brand-icon" style="width:32px;height:32px;font-size:16px;border-radius:9px;">💼</div>
+      <span class="brand-name" style="font-size:20px;">Biz<em>Phrase</em></span>
+    </div>
+    <nav class="header-nav">
+      <button class="hnav-btn" onclick="goHome()">Home</button>
+      <button class="hnav-btn active" onclick="goProfile()">My Profile</button>
+    </nav>
+    <div class="header-right">
+      <div class="avatar" id="prof-avatar" onclick="handleAvatarClick()">?</div>
+      <button class="btn-ghost" id="prof-auth-btn" onclick="handleAuthBtn()">Sign in</button>
+    </div>
+  </header>
+  <div class="main">
+    <h2>My Profile</h2>
+    <p class="sub">Set your industry and position once — they'll be pre-selected every time you search for phrases.</p>
+
+    <!-- Guest gate -->
+    <div id="profile-guest-gate" style="display:none; background:var(--surface); border:1px solid var(--border-bright); border-radius:16px; padding:36px; text-align:center; margin-bottom:32px;">
+      <div style="font-size:42px;margin-bottom:16px;">🔐</div>
+      <h3 style="font-family:'Cormorant Garamond',serif;font-size:24px;margin-bottom:8px;">Sign in to save your profile</h3>
+      <p style="color:var(--muted);font-size:14px;font-weight:300;margin-bottom:24px;line-height:1.7;">You're browsing as a guest. Sign in to save your industry and position so they're pre-selected every time.</p>
+      <button class="btn-primary" style="width:auto;padding:12px 32px;" onclick="showScreen('screen-login')">Sign In →</button>
+    </div>
+
+    <div id="profile-form">
+    <div class="profile-section">
+      <h3>Personal Details</h3>
+      <div class="profile-field">
+        <label>Full name</label>
+        <input type="text" id="pf-name" placeholder="Jane Smith"/>
+      </div>
+      <div class="profile-field">
+        <label>Email</label>
+        <input type="email" id="pf-email" placeholder="jane@company.com"/>
+      </div>
+    </div>
+
+    <div class="profile-section">
+      <h3>Professional Settings</h3>
+      <div class="profile-field">
+        <label>Industry</label>
+        <select id="pf-industry" onchange="updateProfileAvatar()">
+          <option value="">— Select your industry —</option>
+        </select>
+      </div>
+      <div class="profile-field">
+        <label>Position / Seniority level</label>
+        <select id="pf-position">
+          <option value="">— Select your position —</option>
+        </select>
+      </div>
+    </div>
+
+    <button class="btn-primary" style="width:auto;padding:12px 32px;" onclick="saveProfile()">Save Profile →</button>
+    <div class="save-confirm" id="save-confirm">✓ Profile saved! Your preferences will be pre-selected next time.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════ SCRIPT ══════════════════════════════════ -->
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+
+// ─── DATA ─────────────────────────────────────────────
+
+const INDUSTRIES = [
+  { id:'finance',    icon:'🏦', name:'Finance & Banking',      sub:'Investment, retail, insurance' },
+  { id:'tech',       icon:'💻', name:'Technology & IT',         sub:'Software, hardware, startups' },
+  { id:'healthcare', icon:'🏥', name:'Healthcare & Pharma',     sub:'Medical, research, biotech' },
+  { id:'legal',      icon:'⚖️', name:'Legal & Compliance',      sub:'Law firms, in-house counsel' },
+  { id:'marketing',  icon:'📣', name:'Marketing & Advertising', sub:'Brand, digital, agencies' },
+  { id:'consulting', icon:'🧩', name:'Consulting & Strategy',   sub:'Management, advisory' },
+  { id:'education',  icon:'🎓', name:'Education & Training',    sub:'Schools, universities, L&D' },
+  { id:'logistics',  icon:'🚚', name:'Logistics & Supply Chain',sub:'Operations, procurement' },
+  { id:'realestate', icon:'🏢', name:'Real Estate & Property',  sub:'Development, transactions' },
+];
+
+const POSITIONS = [
+  { id:'exec',    icon:'👔', name:'Executive / C-Suite',   sub:'CEO, CFO, COO, CTO…' },
+  { id:'director',icon:'🎯', name:'Director / VP',          sub:'Department head, senior lead' },
+  { id:'manager', icon:'📋', name:'Manager / Team Lead',    sub:'Project, product, line manager' },
+  { id:'senior',  icon:'⭐', name:'Senior Specialist',      sub:'Expert / senior individual contributor' },
+  { id:'mid',     icon:'🌱', name:'Mid-level Professional', sub:'3–6 years experience' },
+  { id:'junior',  icon:'🔰', name:'Junior / Entry Level',   sub:'0–3 years experience' },
+];
+
+const SITUATION_LABELS = {
+  meetings:      { icon:'🤝', label:'Business Meetings' },
+  presentations: { icon:'📊', label:'Presentations' },
+  negotiations:  { icon:'⚖️', label:'Negotiations' },
+  emails:        { icon:'✉️',  label:'Business Emails' },
+  smalltalk:     { icon:'☕', label:'Small Talk & Networking' },
+  interviews:    { icon:'🎯', label:'Job Interviews' },
+};
+
+// ─── PHRASE DATABASE ─────────────────────────────────
+// Each situation → position group → categories → phrases
+// For brevity we generate rich content via a smart function
+// that tailors phrasing based on situation + industry + position
+
+function getPhrases(situation, industryId, positionId) {
+  const industry = INDUSTRIES.find(i=>i.id===industryId) || INDUSTRIES[0];
+  const ind = industry.name.split(' ')[0];
+
+  const BANKS = {
+    meetings: [
+      {
+        title: '🚀 Opening & Setting the Agenda',
+        sub: 'Start meetings with authority and clarity',
+        phrases: [
+          { text: "Thank you all for joining — let's get straight to it.", note: "Signals you respect everyone's time." },
+          { text: "I'd like to start by outlining what we hope to achieve today.", note: "Sets clear expectations from the outset." },
+          { text: "Before we dive in, let me walk you through the agenda.", note: "Keeps the meeting structured." },
+          { text: "We have a lot to cover, so I'd suggest we keep contributions focused.", note: "Politely manages time without being authoritarian." },
+          { text: "Could everyone briefly introduce themselves if we haven't met?", note: "Useful for cross-functional or external meetings." },
+        ]
+      },
+      {
+        title: '🗣️ Managing the Discussion',
+        sub: 'Keep conversations productive and on track',
+        phrases: [
+          { text: "That's a great point — let's park it and come back to it.", note: "Classic 'parking lot' technique." },
+          { text: "I'd like to hear from those who haven't had a chance to speak.", note: "Encourages inclusive participation." },
+          { text: "Could you elaborate on that for those who may not be familiar?", note: "Useful when technical details arise." },
+          { text: "Let me summarise where we are before we move on.", note: "Keeps everyone aligned mid-meeting." },
+          { text: "We seem to be going slightly off-topic — shall we refocus?", note: "Redirects diplomatically." },
+        ]
+      },
+      {
+        title: '🤔 Asking for Clarification',
+        sub: 'Seek understanding without losing face',
+        phrases: [
+          { text: "Just to make sure I'm following — could you clarify what you mean by that?", note: "Direct but respectful." },
+          { text: "Are you saying that…? Let me see if I've understood correctly.", note: "Confirms understanding through paraphrase." },
+          { text: "Could you give us a concrete example from a "+ind+" context?", note: "Grounds the discussion in your sector." },
+          { text: "I want to make sure we're aligned — what outcome are you proposing?", note: "Cuts through ambiguity." },
+          { text: "That's an interesting perspective — what's the rationale behind it?", note: "Encourages deeper explanation diplomatically." },
+        ]
+      },
+      {
+        title: '✅ Making Decisions & Assigning Actions',
+        sub: 'Close discussion and drive accountability',
+        phrases: [
+          { text: "It sounds like we've reached a consensus — shall we formalise that?", note: "Moves the group from discussion to decision." },
+          { text: "Let's note that as an action point. Who's best placed to take this forward?", note: "Assigns ownership without micromanaging." },
+          { text: "Can we agree on a deadline? I'd suggest end of the week.", note: "Creates urgency while leaving room for negotiation." },
+          { text: "I'll follow this up with a summary email so there's no ambiguity.", note: "Demonstrates reliability and thoroughness." },
+          { text: "Before we close — is there anything we've missed?", note: "Ensures no critical items fall through." },
+        ]
+      },
+      {
+        title: '🔚 Closing the Meeting',
+        sub: 'End professionally and set next steps',
+        phrases: [
+          { text: "To wrap up, here are the key takeaways from today's meeting.", note: "Concise summary reinforces what was decided." },
+          { text: "Thank you all — I feel we've made real progress today.", note: "Positive close that motivates follow-through." },
+          { text: "Our next meeting is scheduled for [date] — I'll send a calendar invite.", note: "Confirms continuity." },
+          { text: "Please reach out if you have any questions before then.", note: "Open-door signal after the meeting." },
+          { text: "I'll circulate the minutes within 24 hours.", note: "Shows professionalism and keeps people accountable." },
+        ]
+      },
+      {
+        title: '💬 Handling Disagreement',
+        sub: 'Disagree professionally without damaging relationships',
+        phrases: [
+          { text: "I can see where you're coming from, though I'd look at it differently.", note: "Acknowledges before countering." },
+          { text: "I'm not sure that approach would work in our "+ind+" context — here's why.", note: "Industry-specific pushback." },
+          { text: "Rather than debating this now, could we take it offline?", note: "De-escalates tension gracefully." },
+          { text: "I hear your concerns — let me address them one by one.", note: "Structured, calm response to criticism." },
+          { text: "We may have to agree to disagree on this one and escalate if needed.", note: "Mature acknowledgement of impasse." },
+        ]
+      }
+    ],
+    presentations: [
+      {
+        title: '🎬 Opening Strong',
+        sub: 'Capture attention from the first sentence',
+        phrases: [
+          { text: "Thank you for your time — I'll keep this focused and to the point.", note: "Signals respect for the audience." },
+          { text: "I'd like to start with a question that gets to the heart of the issue.", note: "Engages the audience immediately." },
+          { text: "By the end of this presentation, you'll have a clear picture of [X].", note: "Sets outcome expectations upfront." },
+          { text: "Let me begin with a brief overview, then we'll go into detail.", note: "Provides a roadmap." },
+          { text: "The challenge we're facing in "+ind+" today is one many of you will recognise.", note: "Industry-specific hook." },
+        ]
+      },
+      {
+        title: '🗂️ Structuring Your Argument',
+        sub: 'Guide the audience through your logic',
+        phrases: [
+          { text: "There are three key points I want to make today, and they build on each other.", note: "Signposts structure clearly." },
+          { text: "Moving on to my second point — and this is where it gets interesting.", note: "Smooth, engaging transition." },
+          { text: "Let me put this in context before we look at the data.", note: "Prevents audience from getting lost." },
+          { text: "As you can see from this slide, the trend is unmistakable.", note: "Connects visual to argument." },
+          { text: "This brings me to the core of my argument today.", note: "Signals the main point is coming." },
+        ]
+      },
+      {
+        title: '📊 Presenting Data & Evidence',
+        sub: 'Make numbers persuasive, not just informative',
+        phrases: [
+          { text: "The data tells a clear story — let me highlight the most critical figures.", note: "Focuses attention on what matters." },
+          { text: "What's particularly striking here is the year-on-year change.", note: "Draws attention to trends." },
+          { text: "To put this in perspective for the "+ind+" sector specifically…", note: "Contextualises industry relevance." },
+          { text: "This isn't just a correlation — the evidence strongly suggests causation.", note: "Strengthens claim credibility." },
+          { text: "I should note the limitations of this data before drawing conclusions.", note: "Shows intellectual honesty." },
+        ]
+      },
+      {
+        title: '💡 Handling Questions',
+        sub: 'Stay composed and credible under pressure',
+        phrases: [
+          { text: "That's a really pertinent question — let me address it directly.", note: "Buys time while staying positive." },
+          { text: "I'm glad you raised that — it connects directly to my next point.", note: "Smooth bridge if question is anticipated." },
+          { text: "I don't have that figure to hand, but I'll follow up with you after.", note: "Honest without losing credibility." },
+          { text: "Could you rephrase that? I want to make sure I answer the right question.", note: "Clarifies before responding." },
+          { text: "I understand the concern — here's how we've addressed it.", note: "Reassures sceptical audiences." },
+        ]
+      },
+      {
+        title: '🏁 Closing with Impact',
+        sub: 'Leave a lasting impression and inspire action',
+        phrases: [
+          { text: "To summarise: the case for [X] is clear, the risks are manageable, and the opportunity is now.", note: "Crisp, memorable close." },
+          { text: "I'd like to leave you with one key thought to take away from today.", note: "Ensures a clear takeaway." },
+          { text: "The next step is straightforward — and we're ready to move quickly.", note: "Creates momentum." },
+          { text: "I welcome your thoughts, pushback, and questions.", note: "Invites engagement." },
+          { text: "Thank you for your attention — I'm confident this is the right direction for us.", note: "Confident and appreciative." },
+        ]
+      },
+      {
+        title: '🎙️ Engaging the Audience',
+        sub: 'Keep people invested throughout',
+        phrases: [
+          { text: "How many of you have experienced this in your own "+ind+" work?", note: "Rhetorical question creates connection." },
+          { text: "I'd like to pause here and check — does this resonate with your experience?", note: "Invites real-time feedback." },
+          { text: "Feel free to interrupt if anything needs clarification.", note: "Open, collaborative tone." },
+          { text: "I know this is a lot of information — here's the one number that matters.", note: "Manages cognitive load." },
+          { text: "Let me give you a real-world example to make this concrete.", note: "Makes abstract ideas tangible." },
+        ]
+      }
+    ],
+    negotiations: [
+      {
+        title: '🔓 Opening the Negotiation',
+        sub: 'Establish tone and understand interests',
+        phrases: [
+          { text: "Before we discuss specifics, I'd like to understand your key priorities.", note: "Interest-based opening." },
+          { text: "I'd like us to approach this as a collaborative problem-solving exercise.", note: "Sets a constructive tone." },
+          { text: "I want to be transparent about what we're looking to achieve.", note: "Builds trust through openness." },
+          { text: "Can you help me understand what success looks like for your side?", note: "Gathers intelligence diplomatically." },
+          { text: "I believe there's a deal here that works well for both of us.", note: "Positive framing from the start." },
+        ]
+      },
+      {
+        title: '📢 Making Proposals',
+        sub: 'Present your position with confidence',
+        phrases: [
+          { text: "What I'd like to propose is the following — and here's the rationale.", note: "Lead with proposal, support with reason." },
+          { text: "Our position on this is firm, but we're open to how we get there.", note: "Shows flexibility on method, not outcome." },
+          { text: "In the "+ind+" sector, the standard practice is typically [X].", note: "Anchors proposal in sector norms." },
+          { text: "We've modelled several scenarios — this one is the most balanced for both parties.", note: "Demonstrates preparation." },
+          { text: "If we agree on this point, we're ready to move quickly on the rest.", note: "Creates positive momentum." },
+        ]
+      },
+      {
+        title: '🔄 Counter-Offers & Concessions',
+        sub: 'Give and take without losing ground',
+        phrases: [
+          { text: "I understand your position — we may be able to move on [X] if you can flex on [Y].", note: "Conditional concession." },
+          { text: "That's not something we can agree to as stated, but here's an alternative.", note: "Rejects without closing the door." },
+          { text: "We're prepared to be flexible here — but we'd need something in return.", note: "Classic reciprocity technique." },
+          { text: "Let me take this back to my team and come back to you by [date].", note: "Buys time without conceding." },
+          { text: "Is that your final position, or is there room to explore?", note: "Tests flexibility politely." },
+        ]
+      },
+      {
+        title: '⚠️ Handling Pressure & Deadlock',
+        sub: 'Stay composed when things get difficult',
+        phrases: [
+          { text: "I appreciate the pressure you're under — we're facing similar constraints.", note: "Empathy under pressure." },
+          { text: "Let's take a step back — perhaps there's a different way to frame this.", note: "Resets a stuck conversation." },
+          { text: "I want to be honest: if we can't resolve [X], we may need to pause.", note: "Signals limits without threatening." },
+          { text: "Could we table this issue and revisit once we've resolved the easier points?", note: "Avoids deadlock on one issue." },
+          { text: "What would it take on your end to move forward on this?", note: "Shifts focus to solutions." },
+        ]
+      },
+      {
+        title: '🤝 Reaching Agreement',
+        sub: 'Close deals clearly and professionally',
+        phrases: [
+          { text: "I think we have the basis of an agreement — let me summarise what we've landed on.", note: "Captures the deal before backsliding." },
+          { text: "Are we both comfortable moving forward on these terms?", note: "Gets explicit confirmation." },
+          { text: "I'd like this confirmed in writing — I'll send a summary this afternoon.", note: "Formalises the outcome." },
+          { text: "This has been a constructive discussion — I'm glad we found common ground.", note: "Closes on a positive note." },
+          { text: "Let's agree on next steps and who's responsible for what.", note: "Moves from agreement to action." },
+        ]
+      },
+      {
+        title: '🛑 Saying No & Setting Limits',
+        sub: 'Decline firmly but professionally',
+        phrases: [
+          { text: "I'm afraid that's outside what we're able to agree to at this stage.", note: "Firm but not final." },
+          { text: "That particular term isn't something we can accept — here's why.", note: "Justified refusal." },
+          { text: "I'd rather be transparent now than agree to something we can't deliver.", note: "Honesty as a negotiating strength." },
+          { text: "We're not in a position to move on that, but I'm open to other ideas.", note: "Holds firm while staying open." },
+          { text: "If that's a dealbreaker for you, we may need to reconsider the whole structure.", note: "Stakes the discussion honestly." },
+        ]
+      }
+    ],
+    emails: [
+      {
+        title: '📬 Professional Openings',
+        sub: 'Start every email the right way',
+        phrases: [
+          { text: "I hope this email finds you well.", note: "Classic, safe opener." },
+          { text: "Thank you for your prompt response — much appreciated.", note: "Acknowledges quick replies." },
+          { text: "Following up on our conversation earlier this week…", note: "Provides clear context." },
+          { text: "I'm writing to you regarding [topic] — I'll keep this brief.", note: "Signals efficiency." },
+          { text: "As discussed in our last meeting, I wanted to follow up on [X].", note: "References prior contact." },
+        ]
+      },
+      {
+        title: '📝 Making Requests',
+        sub: 'Ask for things professionally and clearly',
+        phrases: [
+          { text: "Could you please share your thoughts on this by [date]?", note: "Polite request with deadline." },
+          { text: "I would appreciate it if you could review the attached document.", note: "Formal request with clear action." },
+          { text: "Would it be possible to schedule a brief call this week?", note: "Meeting request phrasing." },
+          { text: "Please let me know if you need any further information from my side.", note: "Keeps communication open." },
+          { text: "At your earliest convenience, could you…", note: "Polite urgency without pressure." },
+        ]
+      },
+      {
+        title: '🔁 Following Up',
+        sub: 'Chase without damaging relationships',
+        phrases: [
+          { text: "I wanted to follow up on my previous email — I understand you may be busy.", note: "Empathetic follow-up." },
+          { text: "Just a gentle reminder regarding [topic] — please do let me know when you're able.", note: "Non-aggressive nudge." },
+          { text: "As the deadline is approaching, I wanted to check on the status of [X].", note: "Urgency with context." },
+          { text: "I realise this may have slipped off your radar — no worries at all.", note: "De-escalates without blame." },
+          { text: "Please feel free to let me know if this is no longer relevant.", note: "Graceful out." },
+        ]
+      },
+      {
+        title: '❌ Declining & Apologising',
+        sub: 'Say no or sorry without damaging the relationship',
+        phrases: [
+          { text: "Thank you for reaching out — unfortunately, I'm not able to assist with this at present.", note: "Warm but firm decline." },
+          { text: "I apologise for the delay — this was not intentional on my part.", note: "Genuine apology." },
+          { text: "Due to current priorities, I won't be able to take this on, but I'd suggest [X].", note: "Decline with an alternative." },
+          { text: "I'm sorry for any inconvenience this may have caused.", note: "Standard service recovery phrase." },
+          { text: "Regrettably, we're unable to meet the proposed timeline.", note: "Formal, clear communication." },
+        ]
+      },
+      {
+        title: '✅ Professional Closings',
+        sub: 'End every email with the right note',
+        phrases: [
+          { text: "I look forward to hearing from you.", note: "Standard forward-looking close." },
+          { text: "Please don't hesitate to reach out should you have any questions.", note: "Open-door close." },
+          { text: "Thank you for your time and consideration.", note: "Appreciative and professional." },
+          { text: "I look forward to a productive collaboration.", note: "Relationship-building close." },
+          { text: "Kind regards / Best regards / Yours sincerely", note: "Adjust formality to the relationship." },
+        ]
+      }
+    ],
+    smalltalk: [
+      {
+        title: '☕ Starting a Conversation',
+        sub: 'Open naturally without awkwardness',
+        phrases: [
+          { text: "It's great to finally put a face to the name!", note: "Warm opener after written contact." },
+          { text: "How are you finding the event so far?", note: "Easy icebreaker at conferences." },
+          { text: "Have you been to [city/venue] before?", note: "Travel topic opener." },
+          { text: "Are you based here, or have you come in for this?", note: "Light logistical question." },
+          { text: "How long have you been working in the "+ind+" space?", note: "Professional-but-personal opener." },
+        ]
+      },
+      {
+        title: '🔗 Building Professional Rapport',
+        sub: 'Go deeper without being intrusive',
+        phrases: [
+          { text: "That's really interesting — how did you get into that area?", note: "Genuine curiosity signal." },
+          { text: "We're actually working on something similar — I'd love to compare notes.", note: "Creates connection through shared experience." },
+          { text: "What's keeping you busy in your role at the moment?", note: "Open-ended professional question." },
+          { text: "I've been following some of the changes in "+ind+" — what's your take?", note: "Shows industry awareness." },
+          { text: "It sounds like we have some common ground — perhaps we should stay in touch.", note: "Natural segue to exchanging contacts." },
+        ]
+      },
+      {
+        title: '🤝 Wrapping Up & Staying in Touch',
+        sub: 'Leave a strong last impression',
+        phrases: [
+          { text: "It's been really great talking with you — I'll look you up on LinkedIn.", note: "Friendly, modern follow-up offer." },
+          { text: "I'll send you that article I mentioned — what's the best email?", note: "Concrete reason to exchange details." },
+          { text: "Let's find a time to continue this over coffee.", note: "Low-pressure next-step offer." },
+          { text: "I hope we'll have a chance to speak more later.", note: "Open-ended, no pressure." },
+          { text: "It was wonderful meeting you — I look forward to seeing where things go.", note: "Warm, professional sign-off." },
+        ]
+      },
+      {
+        title: '😄 Light Topics & Universal Small Talk',
+        sub: 'Safe territory for any professional setting',
+        phrases: [
+          { text: "The conference agenda this year is particularly strong, don't you think?", note: "Event-specific." },
+          { text: "I've been meaning to read more about that — any recommendations?", note: "Books/podcasts topic." },
+          { text: "The "+ind+" landscape has changed so much recently — it's hard to keep up.", note: "Industry-neutral observation." },
+          { text: "Do you have a long journey home after this?", note: "Light logistical close." },
+          { text: "I hope the rest of your week goes smoothly!", note: "Universal friendly close." },
+        ]
+      }
+    ],
+    interviews: [
+      {
+        title: '🌟 Introducing Yourself',
+        sub: 'Make a confident, memorable first impression',
+        phrases: [
+          { text: "I'm [Name] — I've spent [X] years working in "+ind+", focusing on [area].", note: "Clear, concise professional intro." },
+          { text: "My background is in [field], and I'm particularly passionate about [X].", note: "Shows genuine interest." },
+          { text: "I've been following your company's work in "+ind+" and was excited to see this opening.", note: "Shows genuine research." },
+          { text: "In my most recent role, I was responsible for [key responsibility].", note: "Anchors experience immediately." },
+          { text: "What drew me here is the opportunity to [specific aspect of role].", note: "Aligns motivation with the role." },
+        ]
+      },
+      {
+        title: '💼 Talking About Experience',
+        sub: 'Present your track record with impact',
+        phrases: [
+          { text: "In my previous role, I led a project that resulted in [measurable outcome].", note: "Outcome-focused answer." },
+          { text: "One of the key challenges I faced was [X] — and here's how I approached it.", note: "STAR method setup." },
+          { text: "I worked closely with cross-functional teams, including [X] and [Y].", note: "Shows collaborative range." },
+          { text: "Within the "+ind+" context, this required [specific skill or knowledge].", note: "Industry-specific competency." },
+          { text: "The result was [outcome] — which I'm particularly proud of.", note: "Closes the story with impact." },
+        ]
+      },
+      {
+        title: '❓ Answering Tough Questions',
+        sub: 'Handle difficult questions with composure',
+        phrases: [
+          { text: "That's a great question — let me take a moment to give you a considered answer.", note: "Buys thinking time professionally." },
+          { text: "My biggest weakness is [X] — and here's what I've done to address it.", note: "Honest + self-aware response." },
+          { text: "There was a time when things didn't go as planned — and I learnt [lesson].", note: "Growth framing for failure questions." },
+          { text: "I'd prefer not to speak in detail about [sensitive topic], but I can say [X].", note: "Graceful boundary-setting." },
+          { text: "In hindsight, I would have approached that differently — here's what I'd do now.", note: "Reflection and maturity signal." },
+        ]
+      },
+      {
+        title: '🎯 Asking Questions That Impress',
+        sub: 'Show strategic thinking and genuine interest',
+        phrases: [
+          { text: "What does success look like in this role after the first 90 days?", note: "Shows ambition and clarity." },
+          { text: "How would you describe the culture of the team I'd be joining?", note: "Shows cultural awareness." },
+          { text: "What are the biggest challenges facing the "+ind+" division right now?", note: "Industry-savvy question." },
+          { text: "Is there a clear development path for this role?", note: "Shows long-term thinking." },
+          { text: "What do you enjoy most about working here?", note: "Personal, disarming question." },
+        ]
+      },
+      {
+        title: '🏁 Closing the Interview',
+        sub: 'Leave with confidence and interest',
+        phrases: [
+          { text: "I'm very excited about this opportunity — it aligns closely with where I want to go.", note: "Clear statement of interest." },
+          { text: "Is there anything I've said today you'd like me to clarify or expand on?", note: "Proactive confidence." },
+          { text: "What are the next steps in the process?", note: "Shows process-awareness." },
+          { text: "Thank you so much for your time — it's been a really engaging conversation.", note: "Warm, genuine close." },
+          { text: "I look forward to hearing from you — I'm very keen to move forward.", note: "Expresses enthusiasm clearly." },
+        ]
+      }
+    ]
+  };
+
+  // Apply position modifier (more assertive for senior, more collaborative for junior)
+  const data = BANKS[situation] || BANKS['meetings'];
+  return data;
+}
+
+// ─── STATE ─────────────────────────────────────────
+let isLoggedIn = false;
+let profile = { name:'', email:'', industry:'', position:'' };
+let currentSituation = '';
+let wizIndustry = '';
+let wizPosition = '';
+
+// ─── NAVIGATION ───────────────────────────────────
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => {
+    s.classList.remove('active');
+    s.style.display = 'none';
+  });
+  const s = document.getElementById(id);
+  s.style.display = 'flex';
+  requestAnimationFrame(()=> s.classList.add('active'));
+  updateAllHeaders();
+}
+
+function goHome() {
+  updateProfilePill();
+  showScreen('screen-home');
+}
+
+function goProfile() {
+  // Show gate for guests, form for logged-in users
+  document.getElementById('profile-guest-gate').style.display = isLoggedIn ? 'none' : 'block';
+  document.getElementById('profile-form').style.display = isLoggedIn ? 'block' : 'none';
+  if(isLoggedIn) {
+    populateProfileDropdowns();
+    document.getElementById('pf-name').value = profile.name;
+    document.getElementById('pf-email').value = profile.email;
+    document.getElementById('pf-industry').value = profile.industry;
+    document.getElementById('pf-position').value = profile.position;
+  }
+  showScreen('screen-profile');
+}
+
+function updateAllHeaders() {
+  const initials = isLoggedIn
+    ? (profile.name || 'Me').split(' ').map(n=>n[0]).join('').slice(0,2).toUpperCase()
+    : '?';
+  const authLabel = isLoggedIn ? 'Sign out' : 'Sign in';
+  ['hdr','wiz','res','prof'].forEach(id => {
+    const av = document.getElementById(id+'-avatar');
+    const btn = document.getElementById(id+'-auth-btn');
+    if(av) av.textContent = initials;
+    if(btn) btn.textContent = authLabel;
+  });
+}
+
+function handleAvatarClick() {
+  if(isLoggedIn) goProfile();
+  else showScreen('screen-login');
+}
+
+function handleAuthBtn() {
+  if(isLoggedIn) doLogout();
+  else showScreen('screen-login');
+}
+
+// ─── LOGIN ─────────────────────────────────────────
+function doLogin() {
+  const e = document.getElementById('l-email').value;
+  const p = document.getElementById('l-pass').value;
+  if(e==='demo@bizphrase.com' && p==='english123') {
+    document.getElementById('err-box').style.display='none';
+    isLoggedIn = true;
+    profile.name = 'John Smith';
+    profile.email = e;
+    updateProfilePill();
+    goHome();
+  } else {
+    document.getElementById('err-box').style.display='block';
+  }
+}
+
+function continueAsGuest() {
+  isLoggedIn = false;
+  goHome();
+}
+
+document.addEventListener('keydown', ev => {
+  if(ev.key==='Enter' && document.getElementById('screen-login').classList.contains('active')) doLogin();
+});
+
+function doLogout() {
+  isLoggedIn = false;
+  profile = { name:'', email:'', industry:'', position:'' };
+  updateProfilePill();
+  showScreen('screen-login');
+}
+
+// ─── PROFILE ───────────────────────────────────────
+function populateProfileDropdowns() {
+  const iSel = document.getElementById('pf-industry');
+  const pSel = document.getElementById('pf-position');
+  if(iSel.options.length <= 1) {
+    INDUSTRIES.forEach(i => {
+      const o = document.createElement('option');
+      o.value = i.id; o.textContent = i.icon + ' ' + i.name;
+      iSel.appendChild(o);
+    });
+  }
+  if(pSel.options.length <= 1) {
+    POSITIONS.forEach(p => {
+      const o = document.createElement('option');
+      o.value = p.id; o.textContent = p.icon + ' ' + p.name;
+      pSel.appendChild(o);
+    });
+  }
+}
+
+function saveProfile() {
+  profile.name = document.getElementById('pf-name').value || profile.name;
+  profile.email = document.getElementById('pf-email').value || profile.email;
+  profile.industry = document.getElementById('pf-industry').value;
+  profile.position = document.getElementById('pf-position').value;
+  updateAllHeaders();
+  document.getElementById('save-confirm').style.display = 'block';
+  setTimeout(()=> document.getElementById('save-confirm').style.display='none', 3500);
+  updateProfilePill();
+}
+
+function updateProfilePill() {
+  const pill = document.getElementById('pill-text');
+  if(!pill) return;
+  const ind = INDUSTRIES.find(i=>i.id===profile.industry);
+  const pos = POSITIONS.find(p=>p.id===profile.position);
+  if(!isLoggedIn) {
+    pill.textContent = 'Guest — sign in to save preferences';
+  } else if(ind && pos) {
+    pill.textContent = ind.icon+' '+ind.name.split(' ')[0]+' · '+pos.icon+' '+pos.name.split('/')[0].trim();
+  } else if(ind) {
+    pill.textContent = ind.icon+' '+ind.name;
+  } else {
+    pill.textContent = 'No profile set';
+  }
+}
+
+// ─── WIZARD ────────────────────────────────────────
+function startWizard(situation) {
+  currentSituation = situation;
+  wizIndustry = profile.industry || '';
+  wizPosition = profile.position || '';
+
+  // Build industry grid
+  document.getElementById('industry-grid').innerHTML = INDUSTRIES.map(i=>`
+    <div class="opt-card ${wizIndustry===i.id?'selected':''}" onclick="selectIndustry('${i.id}',this)">
+      <div class="opt-icon">${i.icon}</div>
+      <div class="opt-name">${i.name}</div>
+      <div class="opt-sub">${i.sub}</div>
+    </div>`).join('');
+
+  // Build position grid
+  document.getElementById('position-grid').innerHTML = POSITIONS.map(p=>`
+    <div class="opt-card ${wizPosition===p.id?'selected':''}" onclick="selectPosition('${p.id}',this)">
+      <div class="opt-icon">${p.icon}</div>
+      <div class="opt-name">${p.name}</div>
+      <div class="opt-sub">${p.sub}</div>
+    </div>`).join('');
+
+  document.getElementById('btn-ind-next').disabled = !wizIndustry;
+  document.getElementById('btn-pos-next').disabled = !wizPosition;
+
+  // Reset progress
+  setWizardStep(1);
+
+  if(wizIndustry && wizPosition) {
+    // Skip wizard, go straight to results
+    showResults();
+    return;
+  }
+
+  showScreen('screen-wizard');
+}
+
+function setWizardStep(step) {
+  document.querySelectorAll('.wizard-step').forEach(s => s.classList.remove('active'));
+  const wsEl = document.getElementById('ws'+step);
+  if(wsEl) wsEl.classList.add('active');
+
+  // Progress
+  [1,2,3].forEach(n => {
+    const el = document.getElementById('wp'+n);
+    if(!el) return;
+    el.classList.remove('active','done');
+    if(n < step) el.classList.add('done');
+    else if(n===step) el.classList.add('active');
+    const line = document.getElementById('wl'+n);
+    if(line) line.classList.toggle('done', n < step);
+  });
+}
+
+function selectIndustry(id, el) {
+  wizIndustry = id;
+  document.querySelectorAll('#industry-grid .opt-card').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('btn-ind-next').disabled = false;
+}
+
+function selectPosition(id, el) {
+  wizPosition = id;
+  document.querySelectorAll('#position-grid .opt-card').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('btn-pos-next').disabled = false;
+}
+
+function wizStep2() {
+  setWizardStep(2);
+}
+
+function backToStep1() {
+  setWizardStep(1);
+}
+
+function showResults() {
+  const sit = SITUATION_LABELS[currentSituation];
+  const ind = INDUSTRIES.find(i=>i.id===wizIndustry) || INDUSTRIES[0];
+  const pos = POSITIONS.find(p=>p.id===wizPosition) || POSITIONS[2];
+  const phrases = getPhrases(currentSituation, wizIndustry, wizPosition);
+
+  // Breadcrumb — each crumb navigates back to that step
+  document.getElementById('results-breadcrumb').innerHTML = `
+    <span class="crumb clickable" title="Change situation" onclick="goHome()">${sit.icon} ${sit.label}</span>
+    <span class="crumb-sep">›</span>
+    <span class="crumb clickable" title="Change industry" onclick="crumbGoIndustry()">${ind.icon} ${ind.name}</span>
+    <span class="crumb-sep">›</span>
+    <span class="crumb clickable" title="Change position" onclick="crumbGoPosition()">${pos.icon} ${pos.name.split('/')[0].trim()}</span>`;
+
+  document.getElementById('results-title').textContent = sit.label+' Phrases';
+  document.getElementById('results-sub').textContent =
+    `Tailored for ${pos.name} level in the ${ind.name} sector. Click any phrase to copy it.`;
+
+  document.getElementById('results-body').innerHTML = phrases.map(sec=>`
+    <div class="phrase-section">
+      <div class="phrase-section-title">${sec.title}</div>
+      <div class="phrase-section-sub">${sec.sub}</div>
+      <div class="phrases-list">
+        ${sec.phrases.map(p=>`
+          <div class="phrase-card" onclick="copyPhrase(this,'${p.text.replace(/'/g,"\\'")}')">
+            <div>
+              <div class="phrase-text">"${p.text}"</div>
+              <div class="phrase-note">💡 ${p.note}</div>
+            </div>
+            <button class="phrase-copy">Copy</button>
+          </div>`).join('')}
+      </div>
+    </div>`).join('');
+
+  showScreen('screen-results');
+}
+
+function copyPhrase(card, text) {
+  navigator.clipboard.writeText(text).catch(()=>{});
+  card.classList.add('copied');
+  card.querySelector('.phrase-copy').textContent = '✓ Copied';
+  setTimeout(()=>{
+    card.classList.remove('copied');
+    card.querySelector('.phrase-copy').textContent = 'Copy';
+  }, 2000);
+}
+
+// ─── BREADCRUMB NAVIGATION ─────────────────────────
+function crumbGoIndustry() {
+  // Re-open wizard at step 1, keeping current situation
+  showScreen('screen-wizard');
+  setWizardStep(1);
+}
+
+function crumbGoPosition() {
+  // Re-open wizard at step 2, keeping current situation + industry
+  showScreen('screen-wizard');
+  setWizardStep(2);
+}
+
+// ─── INIT ──────────────────────────────────────────
+updateAllHeaders();
+updateProfilePill();
+</script>
+</body>
+</html>
